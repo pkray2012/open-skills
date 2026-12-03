@@ -14,6 +14,12 @@ Every skill here is one Markdown file (`SKILL.md`) plus optional examples. **You
 | [meeting-notes-to-actions](skills/meeting-notes-to-actions/SKILL.md) | Turns raw meeting notes or a transcript into decisions, action items with owners, and open questions |
 | [csv-cleanup](skills/csv-cleanup/SKILL.md) | Cleans a messy CSV: headers, dates, numbers, duplicates and blank rows, with a report of every change |
 | [readme-writer](skills/readme-writer/SKILL.md) | Writes or improves a project README from the code and a short description |
+| [error-explainer](skills/error-explainer/SKILL.md) | Explains an error or stack trace in plain words, finds the likely cause and suggests a fix |
+| [unit-test-writer](skills/unit-test-writer/SKILL.md) | Writes focused unit tests (normal, edge and error cases) in the project's own test style |
+| [merge-conflict-helper](skills/merge-conflict-helper/SKILL.md) | Resolves git merge and rebase conflicts by keeping what both sides meant |
+| [spreadsheet-formula-helper](skills/spreadsheet-formula-helper/SKILL.md) | Writes, explains and fixes Excel and Google Sheets formulas |
+| [review-reply-writer](skills/review-reply-writer/SKILL.md) | Drafts warm, human replies to customer reviews, including calm replies to complaints |
+| [seo-meta-writer](skills/seo-meta-writer/SKILL.md) | Writes accurate, clickable page titles and meta descriptions for search results |
 
 Want a skill that isn't here? [Open an issue](../../issues/new/choose) or pick one from the [wanted list](CONTRIBUTING.md#wanted-skills).
 
