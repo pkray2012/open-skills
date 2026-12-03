@@ -1,4 +1,4 @@
-# Claude Skills Commons
+# Open Skills
 
 A community collection of **Claude skills**: small folders of instructions that teach Claude how to do one job well, such as writing a changelog, reviewing a SQL query or turning meeting notes into action items.
 
@@ -24,8 +24,8 @@ Want a skill that isn't here? [Open an issue](../../issues/new/choose) or pick o
 **Claude Code:** copy the folder into `~/.claude/skills/` (for you) or `.claude/skills/` (for one project):
 
 ```bash
-git clone https://github.com/pkray2012/claude-skills-commons
-cp -r claude-skills-commons/skills/commit-message-writer ~/.claude/skills/
+git clone https://github.com/pkray2012/open-skills
+cp -r open-skills/skills/commit-message-writer ~/.claude/skills/
 ```
 
 Claude reads each skill's `description` to decide when to use it, so you don't call a skill by name. Ask for the task, for example "write a commit message for my staged changes".
