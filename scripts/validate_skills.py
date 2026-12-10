@@ -75,6 +75,9 @@ def check_skill(folder: Path) -> list[str]:
     elif len(description) > DESCRIPTION_MAX:
         problems.append(f"description is {len(description)} characters; the limit is {DESCRIPTION_MAX}")
 
+    if "<" in description or ">" in description:
+        problems.append("description must not contain angle brackets ('<' or '>')")
+
     if not EXAMPLES_HEADING.search(body):
         problems.append("SKILL.md needs an '## Examples' section with at least one worked example")
     return problems
