@@ -77,6 +77,15 @@ class CheckSkillTests(unittest.TestCase):
         problems = v.check_skill(self.make("no-examples", text))
         self.assertTrue(any("Examples" in p for p in problems))
 
+    def test_description_rejects_angle_brackets(self):
+        for bad in ("<b>", "a > b"):
+            text = GOOD.format(name="angle").replace("Does one thing.", bad)
+            problems = v.check_skill(self.make("angle", text))
+            self.assertTrue(any("angle brackets" in p for p in problems))
+            (self.root / "angle" / "SKILL.md").unlink()
+            (self.root / "angle").rmdir()
+    
+
 
 class RepoTests(unittest.TestCase):
     def test_every_skill_in_the_repo_passes(self):
