@@ -25,7 +25,7 @@ Have an idea that isn't listed? Open an issue with the **New skill** template fi
    python -m unittest discover -s tests
    ```
 5. Try the skill in Claude at least once, and mention in the pull request what you asked and what came back.
-6. Add a row for your skill to the table in `README.md`.
+6. Add a row for your skill to the right category table in `README.md` (or start a new category if none fits), and a line to `CHANGELOG.md` under Unreleased.
 7. Open the pull request using the template, and link the issue with `Closes #<number>`.
 
 ## What makes a good skill

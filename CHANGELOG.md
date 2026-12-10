@@ -1,0 +1,12 @@
+# Changelog
+
+## Unreleased
+
+- New skills: social-post-repurposer, faq-builder, pii-redactor, listing-description-writer, presentation-outliner and dockerfile-reviewer.
+- `scripts/package_skill.py` zips one skill for upload to a Claude app.
+- README: skills grouped by category, badges and a five-minute contributor guide.
+
+## 0.1.0 (2026-12-04)
+
+- First release with ten skills: commit-message-writer, meeting-notes-to-actions, csv-cleanup, readme-writer, error-explainer, unit-test-writer, merge-conflict-helper, spreadsheet-formula-helper, review-reply-writer and seo-meta-writer.
+- `scripts/validate_skills.py` checks every skill in CI.
