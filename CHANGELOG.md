@@ -5,6 +5,7 @@
 - New skills: social-post-repurposer, faq-builder, pii-redactor, listing-description-writer, presentation-outliner and dockerfile-reviewer.
 - `scripts/package_skill.py` zips one skill for upload to a Claude app.
 - README: skills grouped by category, badges and a five-minute contributor guide.
+- Contributor bot (GitHub Actions): claim an issue with `/take`, give it back with `/unassign`, an automatic checklist comment on each pull request, and next-issue suggestions after a merge.
 
 ## 0.1.0 (2026-12-04)
 

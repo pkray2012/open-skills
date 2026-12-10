@@ -5,8 +5,10 @@ Thanks for helping. This repo is designed for first contributions: most changes 
 ## Before you start: claim an issue
 
 1. Pick an open issue labelled **good first issue** (or one from the [wanted list](#wanted-skills) below).
-2. Comment on the issue to claim it, for example "I'd like to take this". The maintainer assigns it to you.
-3. If you go quiet for 7 days, the issue may be reassigned so someone else can pick it up.
+2. Comment `/take` on the issue (or "I'd like to take this"). The repo's bot assigns it to you and replies with the next steps.
+3. Work on one issue at a time: the bot asks you to finish or give back your current issue before claiming another.
+4. Changed your mind? Comment `/unassign` to give the issue back.
+5. If you go quiet for 7 days, the issue may be reassigned so someone else can pick it up. A draft pull request with `Closes #<number>` shows you're on it.
 
 Have an idea that isn't listed? Open an issue with the **New skill** template first, so nobody builds the same skill twice.
 

@@ -1,0 +1,28 @@
+name: next-task
+
+# Thanks the author of a merged pull request and suggests what to pick up next.
+# Only checks out the default branch; never runs PR code.
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: write
+
+jobs:
+  next-task:
+    if: ${{ github.event.pull_request.merged == true && github.event.pull_request.user.type != 'Bot' && github.event.pull_request.user.login != github.repository_owner }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const bot = require('./.github/scripts/bot.js');
+            await bot.nextTask({ github, context, core });

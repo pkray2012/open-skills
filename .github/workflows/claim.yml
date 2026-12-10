@@ -1,0 +1,38 @@
+name: claim
+
+# Lets contributors claim an issue with /take (or "I'd like to work on this")
+# and give it back with /unassign. Runs the bot from the default branch only.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  claim:
+    # Cheap pre-filter (contains() ignores case); the module does the real matching.
+    if: >-
+      ${{ !github.event.issue.pull_request && github.event.comment.user.type != 'Bot' && (
+      contains(github.event.comment.body, '/take') || contains(github.event.comment.body, '/assign') ||
+      contains(github.event.comment.body, '/unassign') || contains(github.event.comment.body, 'take this') ||
+      contains(github.event.comment.body, 'work on this') || contains(github.event.comment.body, 'assign me') ||
+      contains(github.event.comment.body, 'assign it to me') || contains(github.event.comment.body, 'take it') ||
+      contains(github.event.comment.body, 'pick this') || contains(github.event.comment.body, 'pick it') ||
+      contains(github.event.comment.body, 'work on it') || contains(github.event.comment.body, 'to me') ) }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: claim-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const bot = require('./.github/scripts/bot.js');
+            await bot.claim({ github, context, core });

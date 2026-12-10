@@ -1,0 +1,225 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const bot = require('../.github/scripts/bot.js');
+
+const OWNER = 'pkray2012';
+const TEMPLATE = fs.readFileSync(path.join(__dirname, '..', '.github', 'PULL_REQUEST_TEMPLATE.md'), 'utf8');
+
+function fakeGithub({ issues = {}, comments = {}, files = [], unassignable = [] } = {}) {
+  const calls = [];
+  let nextId = 100;
+  const rec = (name, fn) => async (p) => { calls.push({ name, p }); return fn(p); };
+  const github = {
+    calls,
+    rest: {
+      issues: {
+        get: rec('get', (p) => {
+          if (!issues[p.issue_number]) { const e = new Error('Not Found'); e.status = 404; throw e; }
+          return { data: issues[p.issue_number] };
+        }),
+        addAssignees: rec('addAssignees', (p) => {
+          const issue = issues[p.issue_number];
+          for (const a of p.assignees) if (!unassignable.includes(a)) issue.assignees.push({ login: a });
+          return { data: issue };
+        }),
+        removeAssignees: rec('removeAssignees', (p) => {
+          const issue = issues[p.issue_number];
+          issue.assignees = issue.assignees.filter((a) => !p.assignees.includes(a.login));
+          return { data: issue };
+        }),
+        createComment: rec('createComment', (p) => {
+          const c = { id: nextId++, body: p.body, user: { login: 'github-actions[bot]', type: 'Bot' } };
+          (comments[p.issue_number] = comments[p.issue_number] || []).push(c);
+          return { data: c };
+        }),
+        updateComment: rec('updateComment', (p) => {
+          for (const list of Object.values(comments)) for (const c of list) if (c.id === p.comment_id) c.body = p.body;
+          return { data: {} };
+        }),
+        listComments: rec('listComments', (p) => ({ data: comments[p.issue_number] || [] })),
+        listForRepo: rec('listForRepo', (p) => ({
+          data: Object.values(issues).filter((i) => i.state === p.state
+            && (!p.labels || p.labels.split(',').every((l) => (i.labels || []).some((x) => x.name === l)))
+            && (!p.assignee || i.assignees.some((a) => a.login === p.assignee))),
+        })),
+      },
+      pulls: { listFiles: rec('listFiles', () => ({ data: files })) },
+    },
+    paginate: async (fn, params) => (await fn(params)).data,
+  };
+  return github;
+}
+
+const issue = (number, extra = {}) => ({
+  number, title: `Issue ${number}`, state: 'open', assignees: [], body: '', labels: [{ name: 'good first issue' }], ...extra,
+});
+const core = { info() {}, warning() {}, notice() {} };
+const commentCtx = (number, login, body) => ({
+  repo: { owner: OWNER, repo: 'open-skills' },
+  payload: { issue: { number }, comment: { body, user: { login, type: 'User' } } },
+});
+const posted = (gh) => gh.calls.filter((c) => c.name === 'createComment').map((c) => c.p.body);
+
+test('claim matcher: positives', () => {
+  for (const text of [
+    '/take', '/TAKE', '  /assign', '/assign me', 'Hello! /take', "I'd like to work on this!",
+    'I’d like to take this one.', 'I would like to work on this issue, it is my first contribution', '/assign @alice',
+    'Can I work on this?', 'could I pick this up?', 'Please assign me', 'please assign it to me',
+    'Hi, assign this to me please', "If nobody's on it, I'd like to take this",
+  ]) assert.equal(bot.parseCommand(text, 'alice'), 'claim', text);
+});
+
+test('claim matcher: negatives', () => {
+  for (const text of [
+    'Is anyone working on this?', "I'd like to see this skill", "Please don't assign me, just a note",
+    'Could you assign me a reviewer?', "Thanks, I'll take a look", "> I'd like to take this",
+    '```\n/take\n```', 'Use `/take` to claim', 'see https://example.com/take', '/takeover',
+    "I'd like to take this further with the team", 'the maintainer can unassign me later', '/assign @someone',
+    '', "I'd like to take this off the list", 'May I take this opportunity to thank everyone',
+    'I want to take it easy this week', 'Could I take this as a yes?', "Don't /take this one yet",
+  ]) assert.equal(bot.parseCommand(text, 'alice'), null, text);
+  assert.equal(bot.parseCommand('/unassign'), 'unassign');
+});
+
+test('claim: free issue is assigned with a welcome comment', async () => {
+  const gh = fakeGithub({ issues: { 1: issue(1, { body: 'Copy `skills/_template/` to `skills/changelog-writer/`. Run `python x.py`.' }) } });
+  assert.equal(await bot.claim({ github: gh, context: commentCtx(1, 'alice', '/take'), core }), 'assigned');
+  assert.deepEqual(gh.calls.find((c) => c.name === 'addAssignees').p.assignees, ['alice']);
+  const [body] = posted(gh);
+  assert.match(body, /@alice, it's yours/);
+  assert.match(body, /`skills\/_template\/`, `skills\/changelog-writer\/`/);
+  assert.match(body, /python -m unittest discover -s tests/);
+  assert.match(body, /Closes #1/);
+  assert.match(body, /7 days/);
+});
+
+test('claim: taken issue suggests other unclaimed good first issues', async () => {
+  const gh = fakeGithub({ issues: {
+    1: issue(1, { assignees: [{ login: 'bob' }] }), 2: issue(2), 3: issue(3, { assignees: [{ login: 'x' }] }),
+    4: issue(4), 5: issue(5), 6: issue(6),
+  } });
+  assert.equal(await bot.claim({ github: gh, context: commentCtx(1, 'alice', 'Can I work on this?'), core }), 'taken');
+  const [body] = posted(gh);
+  assert.match(body, /already assigned to someone else/);
+  assert.match(body, /- #2 Issue 2\n- #4 Issue 4\n- #5 Issue 5\n/);
+  assert.doesNotMatch(body, /#1 |#3 |#6 /);
+  assert.ok(!gh.calls.some((c) => c.name === 'addAssignees'));
+});
+
+test('claim: one issue at a time, owner exempt', async () => {
+  const gh = fakeGithub({ issues: { 1: issue(1), 2: issue(2, { assignees: [{ login: 'alice' }] }) } });
+  assert.equal(await bot.claim({ github: gh, context: commentCtx(1, 'alice', '/take'), core }), 'holding');
+  assert.match(posted(gh)[0], /already working on #2/);
+
+  const gh2 = fakeGithub({ issues: { 1: issue(1), 2: issue(2, { assignees: [{ login: OWNER }] }) } });
+  assert.equal(await bot.claim({ github: gh2, context: commentCtx(1, OWNER, '/take'), core }), 'assigned');
+
+  const gh3 = fakeGithub({ issues: { 1: issue(1), 2: issue(2, { assignees: [{ login: 'carl' }] }) } });
+  const ctx = commentCtx(1, 'carl', '/take');
+  ctx.payload.comment.author_association = 'COLLABORATOR';
+  assert.equal(await bot.claim({ github: gh3, context: ctx, core }), 'assigned');
+});
+
+test('claim: race with a parallel claim keeps only the earlier issue', async () => {
+  const issues = { 1: issue(1), 2: issue(2) };
+  const gh = fakeGithub({ issues });
+  const add = gh.rest.issues.addAssignees;
+  gh.rest.issues.addAssignees = async (p) => { issues[2].assignees.push({ login: 'alice' }); return add(p); };
+  assert.equal(await bot.claim({ github: gh, context: commentCtx(1, 'alice', '/take'), core }), 'holding');
+  assert.deepEqual(issues[1].assignees, []);
+  assert.match(posted(gh)[0], /already working on #2/);
+});
+
+test('claim: only good first issue or help wanted issues can be claimed', async () => {
+  const gh = fakeGithub({ issues: { 1: issue(1, { labels: [{ name: 'bug' }] }), 2: issue(2) } });
+  assert.equal(await bot.claim({ github: gh, context: commentCtx(1, 'alice', '/take'), core }), 'not-claimable');
+  assert.match(posted(gh)[0], /a maintainer will handle it[\s\S]*- #2 Issue 2/);
+  assert.ok(!gh.calls.some((c) => c.name === 'addAssignees'));
+});
+
+test('claim: ignored comments, bots and failed assignment', async () => {
+  const gh = fakeGithub({ issues: { 1: issue(1) }, unassignable: ['carol'] });
+  assert.equal(await bot.claim({ github: gh, context: commentCtx(1, 'alice', 'Nice idea'), core }), 'ignored');
+  const botCtx = commentCtx(1, 'x[bot]', '/take');
+  botCtx.payload.comment.user.type = 'Bot';
+  assert.equal(await bot.claim({ github: gh, context: botCtx, core }), 'ignored');
+  assert.equal(gh.calls.length, 0);
+  assert.equal(await bot.claim({ github: gh, context: commentCtx(1, 'carol', '/take'), core }), 'assign-failed');
+});
+
+test('/unassign removes the current assignee only', async () => {
+  const gh = fakeGithub({ issues: { 1: issue(1, { assignees: [{ login: 'alice' }] }) } });
+  assert.equal(await bot.claim({ github: gh, context: commentCtx(1, 'bob', '/unassign'), core }), 'ignored');
+  assert.equal(await bot.claim({ github: gh, context: commentCtx(1, 'alice', '/unassign'), core }), 'unassigned');
+  assert.deepEqual(gh.calls.find((c) => c.name === 'removeAssignees').p.assignees, ['alice']);
+  assert.match(posted(gh)[0], /you're unassigned/);
+});
+
+const prCtx = (body, extra = {}) => ({
+  repo: { owner: OWNER, repo: 'open-skills' },
+  payload: { pull_request: { number: 50, state: 'open', body, user: { login: 'alice', type: 'User' }, ...extra } },
+});
+
+test('pr-review: comment content and idempotent update', async () => {
+  const comments = {};
+  const gh = fakeGithub({
+    comments,
+    issues: { 7: issue(7, { assignees: [{ login: 'bob' }] }) },
+    files: [{ filename: 'skills/recipe-scaler/SKILL.md', status: 'added' }],
+  });
+  const body = 'Closes #7\n\n- [x] `python scripts/validate_skills.py` passes\n- [ ] python -m unittest discover -s tests passes';
+  const ctx = prCtx(body);
+  assert.equal(await bot.prReview({ github: gh, context: ctx, core }, { templateText: TEMPLATE }), 'created');
+  const text = comments[50][0].body;
+  assert.ok(text.startsWith(bot.MARKERS.prReview));
+  assert.match(text, /- \[x\] Linked issue: this pull request closes #7/);
+  assert.match(text, /#7 is assigned to someone else/);
+  assert.match(text, /not ticked yet:\n {2}- `python -m unittest/);
+  assert.match(text, /README table is updated/);
+  assert.doesNotMatch(text, /If an AI tool helped/);
+  assert.match(text, /New skill `recipe-scaler`: add a row/);
+  assert.match(text, /maintainer has to approve the run/);
+
+  assert.equal(await bot.prReview({ github: gh, context: ctx, core }, { templateText: TEMPLATE }), 'unchanged');
+  ctx.payload.pull_request.body = 'no link here';
+  assert.equal(await bot.prReview({ github: gh, context: ctx, core }, { templateText: TEMPLATE }), 'updated');
+  assert.equal(comments[50].length, 1);
+  assert.match(comments[50][0].body, /add `Closes #<issue number>`/);
+  assert.match(comments[50][0].body, /checklist is missing/);
+});
+
+test('pr-review: skips owner and bots', async () => {
+  const gh = fakeGithub();
+  assert.equal(await bot.prReview({ github: gh, context: prCtx('x', { user: { login: OWNER, type: 'User' } }), core }), 'ignored');
+  assert.equal(await bot.prReview({ github: gh, context: prCtx('x', { user: { login: 'dependabot[bot]', type: 'Bot' } }), core }), 'ignored');
+  const member = prCtx('x', { author_association: 'MEMBER' });
+  assert.equal(await bot.prReview({ github: gh, context: member, core }), 'ignored');
+  assert.equal(gh.calls.length, 0);
+});
+
+test('suggestions strip link syntax and defuse mentions in titles', async () => {
+  const gh = fakeGithub({ issues: { 4: issue(4, { title: '![x](http://e.x) <b>#5 @bob' }) } });
+  await bot.nextTask({ github: gh, context: prCtx('', { merged: true }), core });
+  const zw = String.fromCharCode(0x200b);
+  assert.ok(posted(gh)[0].includes(`- #4 xhttp://e.x b5 @${zw}bob\n`), posted(gh)[0]);
+});
+
+test('next-task: thanks author and suggests issues, falls back to help wanted', async () => {
+  const gh = fakeGithub({ issues: {
+    7: issue(7), 8: issue(8), 9: issue(9, { assignees: [{ login: 'z' }] }),
+  } });
+  const ctx = prCtx('Fixes #7', { merged: true });
+  assert.equal(await bot.nextTask({ github: gh, context: ctx, core }), 'posted');
+  const [text] = posted(gh);
+  assert.match(text, /Thank you, @alice/);
+  assert.match(text, /- #8 Issue 8\n\nComment `\/take` on one to claim it/);
+  assert.equal(await bot.nextTask({ github: gh, context: ctx, core }), 'already-posted');
+
+  const gh2 = fakeGithub({ issues: { 3: issue(3, { labels: [{ name: 'help wanted' }] }) } });
+  await bot.nextTask({ github: gh2, context: prCtx('', { merged: true }), core });
+  assert.match(posted(gh2)[0], /- #3 Issue 3/);
+  assert.equal(await bot.nextTask({ github: gh2, context: prCtx('', { merged: false }), core }), 'ignored');
+});

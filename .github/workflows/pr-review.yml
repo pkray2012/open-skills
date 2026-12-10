@@ -1,0 +1,33 @@
+name: pr-review
+
+# Posts one status comment on each pull request and keeps it up to date.
+# Uses pull_request_target so it can comment on pull requests from forks,
+# which is why it only checks out the default branch and never runs PR code.
+on:
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: write
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: ${{ github.event.pull_request.user.type != 'Bot' && github.event.pull_request.user.login != github.repository_owner }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const bot = require('./.github/scripts/bot.js');
+            await bot.prReview({ github, context, core });

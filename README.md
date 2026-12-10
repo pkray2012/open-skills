@@ -71,7 +71,7 @@ Claude reads each skill's `description` to decide when to use it, so you don't c
 
 ## Contribute in 5 minutes
 
-1. Pick an issue labelled [good first issue](https://github.com/pkray2012/open-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and comment "I'd like to take this". You'll be assigned.
+1. Pick an issue labelled [good first issue](https://github.com/pkray2012/open-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and comment `/take`. The bot assigns it to you and posts the next steps.
 2. Fork the repo, copy `skills/_template/` to `skills/<your-skill-name>/` and fill in `SKILL.md`, or edit the file the issue names.
 3. Run `python3 scripts/validate_skills.py` and `python3 -m unittest discover -s tests`.
 4. Open a pull request with `Closes #<issue>`. A maintainer reviews every pull request.
