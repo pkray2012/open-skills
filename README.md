@@ -51,6 +51,7 @@ Every skill here is one Markdown file (`SKILL.md`) plus optional examples. **You
 | [dockerfile-reviewer](skills/dockerfile-reviewer/SKILL.md) | Reviews a Dockerfile for size, build speed and security, and proposes a fixed version |
 | [sql-query-reviewer](skills/sql-query-reviewer/SKILL.md) | Reviews a SQL query for correctness and performance problems, and suggests a fixed version |
 | [changelog-writer](skills/changelog-writer/SKILL.md) | Turns commits or merged PR titles into a Keep a Changelog entry written for users |
+| [regex-explainer](skills/regex-explainer/SKILL.md) | Explains a regular expression piece by piece, with strings that should and shouldn't match |
 
 Want a skill that isn't here? [Open an issue](../../issues/new/choose) or pick one from the [wanted list](CONTRIBUTING.md#wanted-skills).
 
