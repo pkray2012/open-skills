@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `scripts/validate_skills.py` warns (without failing) when a `SKILL.md` body is over 500 lines.
+
 - Add `changelog-writer` to turn commits or merged PR titles into a Keep a Changelog entry.
 - Add `pr-description-writer` to draft pull request descriptions from diffs and follow the repository's PR template.
 - New skills: social-post-repurposer, faq-builder, pii-redactor, listing-description-writer, presentation-outliner, dockerfile-reviewer and sql-query-reviewer.

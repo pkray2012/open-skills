@@ -112,6 +112,20 @@ class CheckSkillTests(unittest.TestCase):
         self.assertEqual(len(self.check_body("outside", "\n[ref](../other.md)\n")), 1)
 
 
+    def test_long_body_warns_but_does_not_fail(self):
+        text = GOOD.format(name="long-body") + "\n".join(f"Line {i}." for i in range(501))
+        folder = self.make("long-body", text)
+        self.assertEqual(v.check_skill(folder), [])
+        warnings = v.check_warnings(folder)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("over 500 lines", warnings[0])
+        self.assertIn("separate file", warnings[0])
+
+    def test_short_body_has_no_warning(self):
+        folder = self.make("short-body", GOOD.format(name="short-body"))
+        self.assertEqual(v.check_warnings(folder), [])
+
+
 class RepoTests(unittest.TestCase):
     def test_every_skill_in_the_repo_passes(self):
         root = Path(__file__).resolve().parent.parent
