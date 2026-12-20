@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `scripts/validate_skills.py` warns (without failing) when a `SKILL.md` body is over 500 lines.
+
 - Add `changelog-writer` to turn commits or merged PR titles into a Keep a Changelog entry.
 - Add `regex-explainer` to explain a regular expression piece by piece, with matching and non-matching strings.
 - Add `pr-description-writer` to draft pull request descriptions from diffs and follow the repository's PR template.

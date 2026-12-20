@@ -16,6 +16,7 @@ from urllib.parse import unquote
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 NAME_MAX = 64
 DESCRIPTION_MAX = 1024
+BODY_LINES_WARNING = 500
 RESERVED_WORDS = ("claude", "anthropic")
 EXAMPLES_HEADING = re.compile(r"^##\s+Examples\b", re.MULTILINE)
 CODE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[`~]*[ \t]*$|`[^`\n]+`", re.MULTILINE | re.DOTALL)
@@ -106,11 +107,36 @@ def check_skill(folder: Path) -> list[str]:
     return problems
 
 
+def check_warnings(folder: Path) -> list[str]:
+    """Return non-blocking warnings for one skill folder.
+
+    A long body still passes; the warning only suggests moving reference
+    material into a separate file so the skill stays quick to load.
+    """
+    skill_file = folder / "SKILL.md"
+    if not skill_file.is_file():
+        return []
+    fields, body = parse_frontmatter(skill_file.read_text(encoding="utf-8"))
+    if fields is None:
+        return []
+    lines = len(body.splitlines())
+    if lines > BODY_LINES_WARNING:
+        return [
+            f"SKILL.md body is {lines} lines; over {BODY_LINES_WARNING} lines, "
+            "consider moving reference material to a separate file"
+        ]
+    return []
+
+
 def main(root: Path) -> int:
     skills_dir = root / "skills"
     folders = sorted(p for p in skills_dir.iterdir() if p.is_dir() and not p.name.startswith("_"))
     failed = 0
+    warned = 0
     for folder in folders:
+        for warning in check_warnings(folder):
+            warned += 1
+            print(f"warn skills/{folder.name}: {warning}")
         problems = check_skill(folder)
         if problems:
             failed += 1
@@ -118,7 +144,7 @@ def main(root: Path) -> int:
                 print(f"FAIL skills/{folder.name}: {problem}")
         else:
             print(f"ok   skills/{folder.name}")
-    print(f"\n{len(folders)} skills checked, {failed} with problems")
+    print(f"\n{len(folders)} skills checked, {failed} with problems, {warned} with warnings")
     return 1 if failed else 0
 
 
