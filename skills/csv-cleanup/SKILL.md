@@ -58,3 +58,34 @@ Vikram,2026-04-15,2000
 ```
 
 Report: 4 data rows → 2 (1 blank row and 1 duplicate removed). Headers renamed: "Name " → name, "Joined" → joined, "Fee" → fee. joined: read as DD/MM/YYYY because "15/04/2026" has a day over 12, converted to YYYY-MM-DD. fee: removed thousands separators.
+
+**Example: European number format**
+
+In many European locales the comma is the decimal mark, so exports use a
+semicolon between columns instead: `1.234,56` means one thousand two hundred
+thirty-four point five six.
+
+**Input**
+
+```
+item;qty;price
+Kabel, 2 m;3;1.234,56
+Stecker;10;9,90
+Monitor;1;12.000,00
+```
+
+**Output**
+
+```
+item,qty,price
+"Kabel, 2 m",3,1234.56
+Stecker,10,9.90
+Monitor,1,12000.00
+```
+
+Report: delimiter changed from `;` to `,`. price: read as European format
+(dot for thousands, comma for decimals) in 3 cells, so `1.234,56` became
+`1234.56` and `9,90` became `9.90`. The comma inside "Kabel, 2 m" is text, so
+that field is quoted in the output. A lone value like `1.234` with no decimal
+comma would be ambiguous (1234 or 1.234), so ask before converting a column
+like that.
