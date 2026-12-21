@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `csv-cleanup`: example for European number format (`1.234,56`) with a semicolon delimiter.
 - `scripts/validate_skills.py` warns (without failing) when a `SKILL.md` body is over 500 lines.
 
 - Add `changelog-writer` to turn commits or merged PR titles into a Keep a Changelog entry.
