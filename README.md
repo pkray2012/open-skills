@@ -21,6 +21,7 @@ Every skill here is one Markdown file (`SKILL.md`) plus optional examples. **You
 |---|---|
 | [meeting-notes-to-actions](skills/meeting-notes-to-actions/SKILL.md) | Turns raw meeting notes or a transcript into decisions, action items with owners, and open questions |
 | [review-reply-writer](skills/review-reply-writer/SKILL.md) | Drafts warm, human replies to customer reviews, including calm replies to complaints |
+| [email-reply-drafter](skills/email-reply-drafter/SKILL.md) | Drafts a short reply to an email from what you want to say, in the same tone and without made-up facts |
 | [social-post-repurposer](skills/social-post-repurposer/SKILL.md) | Turns one article, newsletter or transcript into an X thread, a LinkedIn post and an Instagram caption |
 | [faq-builder](skills/faq-builder/SKILL.md) | Builds a grouped FAQ from support emails, chats, reviews or a product page, with optional FAQ schema |
 | [presentation-outliner](skills/presentation-outliner/SKILL.md) | Turns a topic or notes into a slide-by-slide outline with message titles, points and visuals |
