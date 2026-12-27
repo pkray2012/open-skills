@@ -6,12 +6,33 @@ English | [हिन्दी](docs/README.hi.md)
 [![good first issues](https://img.shields.io/github/issues/pkray2012/open-skills/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/pkray2012/open-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](CONTRIBUTING.md)
 [![license: MIT](https://img.shields.io/github/license/pkray2012/open-skills)](LICENSE)
+[![contributors](https://img.shields.io/github/contributors/pkray2012/open-skills)](https://github.com/pkray2012/open-skills/graphs/contributors)
+
+**Looking for your first open-source contribution? Start here.** Write or improve one small Markdown file, and a maintainer reviews it.
+
+<a name="contribute-in-5-minutes"></a>
+
+## Make your first contribution in 15 minutes
+
+1. **Pick an issue** from the [good first issue list](https://github.com/pkray2012/open-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Choose one with nobody assigned.
+2. **Claim it** by commenting `/take` on the issue. The bot assigns it to you and replies with the next steps. One issue at a time; comment `/unassign` to give it back.
+3. **Copy the template**: fork the repo, then copy `skills/_template/` to `skills/<your-skill-name>/` and fill in `SKILL.md` (or edit the file the issue names).
+4. **Validate** (Python 3.10 or newer, nothing to install):
+   ```bash
+   python3 scripts/validate_skills.py
+   python3 -m unittest discover -s tests
+   ```
+5. **Open a pull request** with `Closes #<issue number>` and tick the template's checklist. The bot checks it, and a maintainer reviews every pull request.
+
+Stuck? Ask on the issue, questions are welcome. The full guide is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Thank you to [everyone who has contributed](https://github.com/pkray2012/open-skills/graphs/contributors) so far!
+
+## What is a skill?
 
 A community collection of **Claude skills**: small folders of instructions that teach Claude how to do one job well, such as turning meeting notes into action items, cleaning a messy CSV or reviewing a Dockerfile.
 
 Every skill here is one Markdown file (`SKILL.md`) plus optional examples. **You don't need to be a programmer to contribute**: if you know how a job should be done well, you can write a skill for it.
-
-> New to open source? This repo is built for first contributions. Every issue labelled **good first issue** is small, clearly scoped and reviewed quickly. See [Contribute in 5 minutes](#contribute-in-5-minutes).
 
 ## Skills
 
@@ -75,15 +96,6 @@ cp -r skills/commit-message-writer ~/.claude/skills/
 ```
 
 Claude reads each skill's `description` to decide when to use it, so you don't call a skill by name. Ask for the task, for example "write a commit message for my staged changes".
-
-## Contribute in 5 minutes
-
-1. Pick an issue labelled [good first issue](https://github.com/pkray2012/open-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and comment `/take`. The bot assigns it to you and posts the next steps.
-2. Fork the repo, copy `skills/_template/` to `skills/<your-skill-name>/` and fill in `SKILL.md`, or edit the file the issue names.
-3. Run `python3 scripts/validate_skills.py` and `python3 -m unittest discover -s tests`.
-4. Open a pull request with `Closes #<issue>`. A maintainer reviews every pull request.
-
-The full guide is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Layout
 
