@@ -16,15 +16,15 @@ English | [हिन्दी](docs/README.hi.md)
 
 1. **Pick an issue** from the [good first issue list](https://github.com/pkray2012/open-skills/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). Choose one with nobody assigned.
 2. **Claim it** by commenting `/take` on the issue. The bot assigns it to you and replies with the next steps. One issue at a time; comment `/unassign` to give it back.
-3. **Copy the template**: fork the repo, then copy `skills/_template/` to `skills/<your-skill-name>/` and fill in `SKILL.md` (or edit the file the issue names).
+3. **Copy the template**: fork the repo and create a branch, then copy `skills/_template/` to `skills/<your-skill-name>/` and fill in `SKILL.md` (or edit the file the issue names).
 4. **Validate** (Python 3.10 or newer, nothing to install):
    ```bash
    python3 scripts/validate_skills.py
    python3 -m unittest discover -s tests
    ```
-5. **Open a pull request** with `Closes #<issue number>` and tick the template's checklist. The bot checks it, and a maintainer reviews every pull request.
+5. **Open a pull request** with `Closes #<issue number>` and tick the template's checklist. For a new skill, also add a row to the README table, add a line to `CHANGELOG.md` under Unreleased, and try the skill in Claude once. The bot checks the pull request, and a maintainer reviews every one.
 
-Stuck? Ask on the issue, questions are welcome. The full guide is in [CONTRIBUTING.md](CONTRIBUTING.md).
+Stuck? Ask on the issue. Questions are welcome. The full guide is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Thank you to [everyone who has contributed](https://github.com/pkray2012/open-skills/graphs/contributors) so far!
 
