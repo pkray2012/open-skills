@@ -4,6 +4,7 @@
 
 - `csv-cleanup`: example for European number format (`1.234,56`) with a semicolon delimiter.
 - `scripts/validate_skills.py` warns (without failing) when a `SKILL.md` body is over 500 lines.
+- `scripts/validate_skills.py` warns (without failing) when a description doesn't say when to use the skill.
 
 - Add `changelog-writer` to turn commits or merged PR titles into a Keep a Changelog entry.
 - Add `regex-explainer` to explain a regular expression piece by piece, with matching and non-matching strings.
