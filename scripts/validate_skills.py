@@ -18,6 +18,7 @@ NAME_MAX = 64
 DESCRIPTION_MAX = 1024
 BODY_LINES_WARNING = 500
 RESERVED_WORDS = ("claude", "anthropic")
+USE_WHEN = re.compile(r"\buse\s+(?:(?:it|this\s+skill)\s+)?when\b", re.IGNORECASE)
 EXAMPLES_HEADING = re.compile(r"^##\s+Examples\b", re.MULTILINE)
 CODE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[`~]*[ \t]*$|`[^`\n]+`", re.MULTILINE | re.DOTALL)
 LINK = re.compile(r"\]\(\s*(?:<([^>\n]+)>|([^)\s]+))")
@@ -111,7 +112,8 @@ def check_warnings(folder: Path) -> list[str]:
     """Return non-blocking warnings for one skill folder.
 
     A long body still passes; the warning only suggests moving reference
-    material into a separate file so the skill stays quick to load.
+    material into a separate file so the skill stays quick to load. A
+    description that doesn't say when to use the skill passes too.
     """
     skill_file = folder / "SKILL.md"
     if not skill_file.is_file():
@@ -119,13 +121,20 @@ def check_warnings(folder: Path) -> list[str]:
     fields, body = parse_frontmatter(skill_file.read_text(encoding="utf-8"))
     if fields is None:
         return []
+    warnings = []
+    description = fields.get("description", "")
+    if description and not USE_WHEN.search(description):
+        warnings.append(
+            "description doesn't say when to use the skill; "
+            'add a sentence like "Use when the user asks to ..."'
+        )
     lines = len(body.splitlines())
     if lines > BODY_LINES_WARNING:
-        return [
+        warnings.append(
             f"SKILL.md body is {lines} lines; over {BODY_LINES_WARNING} lines, "
             "consider moving reference material to a separate file"
-        ]
-    return []
+        )
+    return warnings
 
 
 def main(root: Path) -> int:
@@ -134,8 +143,10 @@ def main(root: Path) -> int:
     failed = 0
     warned = 0
     for folder in folders:
-        for warning in check_warnings(folder):
+        warnings = check_warnings(folder)
+        if warnings:
             warned += 1
+        for warning in warnings:
             print(f"warn skills/{folder.name}: {warning}")
         problems = check_skill(folder)
         if problems:

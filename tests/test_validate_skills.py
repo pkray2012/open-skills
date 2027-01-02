@@ -1,3 +1,5 @@
+import contextlib
+import io
 import sys
 import tempfile
 import unittest
@@ -124,6 +126,32 @@ class CheckSkillTests(unittest.TestCase):
     def test_short_body_has_no_warning(self):
         folder = self.make("short-body", GOOD.format(name="short-body"))
         self.assertEqual(v.check_warnings(folder), [])
+
+    def without_use_when(self, name):
+        return GOOD.format(name=name).replace(" Use when the user asks for that thing.", "")
+
+    def test_description_without_use_when_warns_but_does_not_fail(self):
+        folder = self.make("no-when", self.without_use_when("no-when"))
+        self.assertEqual(v.check_skill(folder), [])
+        warnings = v.check_warnings(folder)
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("when to use the skill", warnings[0])
+
+    def test_every_spelling_of_use_when_is_accepted(self):
+        for i, words in enumerate(("Use when", "use it when", "Use this skill when", "USE WHEN")):
+            with self.subTest(words=words):
+                text = self.without_use_when(f"when-{i}").replace("one thing.", f"one thing. {words} asked.")
+                self.assertEqual(v.check_warnings(self.make(f"when-{i}", text)), [])
+
+    def test_two_warnings_on_one_skill_still_exit_zero(self):
+        text = self.without_use_when("both") + "\n".join(f"Line {i}." for i in range(501))
+        (self.root / "skills").mkdir()
+        folder = self.make("skills/both", text)
+        self.assertEqual(len(v.check_warnings(folder)), 2)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(v.main(self.root), 0)
+        self.assertIn("1 with warnings", out.getvalue())
 
 
 class RepoTests(unittest.TestCase):
