@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `alt-text-writer` to write accessible alt text for images, screenshots and charts, and to flag decorative images.
+
 - `csv-cleanup`: example for European number format (`1.234,56`) with a semicolon delimiter.
 - `scripts/validate_skills.py` warns (without failing) when a `SKILL.md` body is over 500 lines.
 

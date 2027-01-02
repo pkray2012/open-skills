@@ -46,6 +46,7 @@ Every skill here is one Markdown file (`SKILL.md`) plus optional examples. **You
 | [social-post-repurposer](skills/social-post-repurposer/SKILL.md) | Turns one article, newsletter or transcript into an X thread, a LinkedIn post and an Instagram caption |
 | [faq-builder](skills/faq-builder/SKILL.md) | Builds a grouped FAQ from support emails, chats, reviews or a product page, with optional FAQ schema |
 | [presentation-outliner](skills/presentation-outliner/SKILL.md) | Turns a topic or notes into a slide-by-slide outline with message titles, points and visuals |
+| [alt-text-writer](skills/alt-text-writer/SKILL.md) | Writes accessible alt text for images, screenshots and charts, and flags decorative images that should be skipped |
 
 ### Business and marketing
 
