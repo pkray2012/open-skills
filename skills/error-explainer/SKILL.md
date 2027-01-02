@@ -47,3 +47,25 @@ total = sum(float(item["price"]) for item in cart)
 ```
 
 Better still, convert prices once when the cart is loaded, so every later calculation gets numbers.
+**Input (JavaScript)**
+
+```text
+TypeError: Cannot read properties of undefined (reading 'map')
+    at renderList (app.js:12:18)
+    at main (app.js:20:3)
+```
+
+**Output**
+
+**What it means:** the code called `.map()` on a value that is `undefined`, so there was no array to loop over.
+
+**Likely cause:** `renderList` received no data — for example, an API response that has not loaded yet, or a field name that does not match the response (such as reading `data.items` when the response uses `data.results`).
+
+**Fix:** check the value before mapping, and handle the empty case:
+
+```js
+const items = data?.items ?? [];
+renderList(items);
+```
+
+Better still, fix the mismatch at the source so `renderList` always receives an array.
